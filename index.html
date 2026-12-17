@@ -10,9 +10,10 @@
 <meta property="og:locale" content="es_MX">
 <meta property="og:title" content="XV Años de Liliana Alejandra">
 <meta property="og:description" content="Sábado 9 de enero de 2027 · 4:00 p. m. Toca para abrir tu invitación.">
-<!-- Cambia TU-DOMINIO por la dirección donde subas la invitación (en las 2 líneas siguientes) -->
-<meta property="og:url" content="https://harmonyaria.github.io/XV-A-OS/index.html">
-<meta property="og:image" content="https://harmonyaria.github.io/XV-A-OS/preview.jpg">
+<meta property="og:site_name" content="XV Años · Liliana Alejandra">
+<meta property="og:url" content="https://harmonyaria.github.io/XV-A-OS/">
+<meta property="og:image" content="https://harmonyaria.github.io/XV-A-OS/preview.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -89,12 +90,15 @@ h2{margin:0 0 .5rem;font-size:2.8rem;line-height:1.1;color:var(--rose)}
 .row small{font-weight:700;min-width:4.6rem;padding:.35rem;font-size:1.3rem;letter-spacing:.1em;color:var(--rose);border-block:1px solid var(--gold)}
 .row b{font-size:7rem;font-weight:500;line-height:1;color:var(--rose)}
 .yr{margin:0 0 .25rem;font-size:2.2rem;letter-spacing:.1em;color:var(--rose)}
-.count{margin:1.8rem 0 .6rem}
-.cd{display:flex;justify-content:center;align-items:flex-start;gap:.25rem}
-.cd div{min-width:3.7rem}
-.cd b{display:block;font-size:3rem;font-weight:500;line-height:1;color:var(--rose);font-variant-numeric:tabular-nums}
-.cd span{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-.cd em{font-style:normal;font-size:2.8rem;line-height:1;color:var(--rose)}
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+.count{margin:1.8rem -4% .6rem}
+.cd{display:flex;justify-content:center;gap:.45rem}
+.cd div{--p:0;flex:1;min-width:0;max-width:6.4rem;padding:.9rem .1rem .7rem;border:.2rem solid transparent;border-radius:1.3rem;background:linear-gradient(165deg,#fffafb,#fde6ec) padding-box,conic-gradient(var(--rose) calc(var(--p)*360deg),rgba(168,130,63,.35) 0) border-box;box-shadow:0 .8rem 1.4rem -.8rem rgba(160,50,90,.55),inset 0 0 1rem rgba(255,255,255,.9);transition:--p .9s linear;animation:float 4s ease-in-out infinite}
+.cd div:nth-of-type(2){animation-delay:-1s}.cd div:nth-of-type(3){animation-delay:-2s}.cd div:nth-of-type(4){animation-delay:-3s}
+.cd b{display:block;font-size:2.9rem;font-weight:700;line-height:1;color:var(--rose);font-feature-settings:"lnum","tnum"}
+.cd span{display:block;margin-top:.45rem;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8f6a2c}
+.cd em{display:none}
+@keyframes float{50%{translate:0 -.3rem}}
 .hint{margin:2.6rem 0 1.2rem;font-size:.9rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .loc{display:flex;align-items:center;gap:1rem;margin:1.6rem 0;color:var(--rose);text-align:left;text-decoration:none;transition:transform .2s}
 .loc.rt{flex-direction:row-reverse;text-align:right}
@@ -124,7 +128,7 @@ h2{margin:0 0 .5rem;font-size:2.8rem;line-height:1.1;color:var(--rose)}
 .orn b{animation:twinkle 2.6s ease-in-out infinite}
 @keyframes twinkle{50%{transform:scale(1.5) rotate(90deg);opacity:.6}}
 .bump{animation:bump .5s var(--ease)}
-@keyframes bump{from{transform:translateY(-.3em);opacity:.25}}
+@keyframes bump{from{transform:translateY(.4em) scale(.85);opacity:0;filter:blur(3px)}}
 .petals{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
 .petal{position:absolute;top:-2rem;width:calc(.9rem*var(--s));height:calc(1.2rem*var(--s));border-radius:100% 0 100% 0;background:linear-gradient(135deg,#fde0e9,#ee86a8);opacity:.85;animation:fall linear infinite}
 @keyframes fall{to{transform:translate3d(var(--dx),115vh,0) rotate(600deg)}}
@@ -249,7 +253,10 @@ const T=new Date('2027-01-09T16:00:00-06:00').getTime();
 function tick(){
  const s=Math.max(0,Math.floor((T-Date.now())/1000));
  const v=[s/86400,s%86400/3600,s%3600/60,s%60];
- $$('.cd b').forEach((e,i)=>{const t=String(Math.floor(v[i])).padStart(2,'0');if(e.textContent!==t){e.textContent=t;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}});
+ $$('.cd b').forEach((e,i)=>{const t=String(Math.floor(v[i])).padStart(2,'0');if(e.textContent!==t){e.textContent=t;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+  /* anillo de progreso; al reiniciarse (59→0) vuelve de golpe, sin barrer hacia atrás */
+  const c=e.parentNode,m=[60,24,60,60][i],p=Math.min(Math.floor(v[i]),m)/m;
+  c.style.transition=p>(+c.style.getPropertyValue('--p')||0)?'none':'';c.style.setProperty('--p',p)});
 }
 tick();setInterval(tick,1000);
 
@@ -284,6 +291,11 @@ const song=document.getElementById('song'),mus=document.getElementById('mus');
 song.addEventListener('loadedmetadata',()=>mus.classList.add('ok'));
 song.onplay=()=>mus.classList.add('on');song.onpause=()=>mus.classList.remove('on');
 mus.onclick=()=>song.paused?song.play().catch(()=>{}):song.pause();
+/* Fuera de primer plano la música se pausa; al volver se reanuda si estaba sonando */
+let was=0;
+const away=()=>{if(!song.paused){was=1;song.pause()}};
+document.addEventListener('visibilitychange',()=>document.hidden?away():was&&(was=0,song.play().catch(()=>{})));
+addEventListener('pagehide',away);
 
 /* Pétalos cayendo */
 function petals(){
